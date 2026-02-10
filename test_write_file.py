@@ -1,0 +1,8 @@
+from functions.get_file_content import write_file
+
+print(write_file("calculator","lorem.txt","wait,this isnt't lorem ipsum"))
+
+print(write_file("calculator","pkg/morelorem.txt","lorem ipsum dolor sit amet"))
+
+print(write_file("calculator","/tmp/temp.txt","this should not be allowed"))
+

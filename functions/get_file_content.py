@@ -1,4 +1,5 @@
 import os
+import subprocess
 def get_file_content(working_directory, file_path):
     try:
         working_abs = os.path.abspath(working_directory)
@@ -21,3 +22,52 @@ def get_file_content(working_directory, file_path):
             return content
     except Exception as e:
         return f"Error: {e}"
+    
+def write_file(working_directory, file_path, content):
+    try: 
+        working_abs = os.path.abspath(working_directory)
+        target_dir = os.path.normpath(os.path.join(working_abs,file_path))
+
+        valid = os.path.commonpath([working_abs, target_dir]) == working_abs
+
+        if not valid:
+            return f'Error: Cannot write to "{file_path}" as it is outside the permitted working directory'
+        if os.path.isdir(target_dir):
+            return f'Error: Cannot write to "{file_path}" as it is a directory'
+        parent = os.path.dirname(target_dir)
+        if parent:
+            os.makedirs(parent,exist_ok=True)
+        
+        with open(target_dir,"w") as f:
+            f.write(content)
+        return f'Successfully wrote to "{file_path}" ({len(content)} characters written)'
+
+    except Exception as e:
+        return f"Error: {e}"
+    
+def run_python_file(working_directory, file_path, args=None):
+    try:
+        working_abs = os.path.abspath(working_directory)
+        target_dir = os.path.normpath(os.path.join(working_abs,file_path))
+        valid = os.path.commonpath([working_abs,target_dir]) == working_abs
+
+        if not valid:
+            return f'Error: Cannot execute "{file_path}" as it is outside the permitted working directory'
+        if not os.path.isfile(target_dir):
+            return f'Error: "{file_path}" does not exist or is not a regular file'
+        if not target_dir.endswith(".py"):
+            return f'Error: "{file_path}" is not a Python file'
+        
+        command = ["python", target_dir]
+        if args is not None:
+            command.extend(args)
+        result = subprocess.run(command,capture_output=True,text=True,timeout=30)
+        result_string = ''
+        if result.returncode != 0:
+            result_string = f'Process exited with code {result.returncode}'
+        if len(result.stdout) == 0 and len(result.stderr) == 0:
+            result_string += 'No output produced'
+        result_string += f'STDOUT: {result.stdout} \nSTDERR: {result.stderr}'
+        return result_string
+    except Exception as e:
+        return f"Error: executing Python file: {e}"
