@@ -70,10 +70,11 @@ schema_write_file = types.FunctionDeclaration(
                 type=types.Type.STRING,
                 description="path to the file",
             ),
-            "content": types.Schema(
+            "content":types.Schema(
                 type = types.Type.STRING,
-                description="content to write"
+                description="content to be written"
             )
+           
         },
         required = ["file_path","content"]
     ),
