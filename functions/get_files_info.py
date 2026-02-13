@@ -4,8 +4,8 @@ from google.genai import types
 def get_files_info(working_directory, directory="."):
     try:
         working_absolute = os.path.abspath(working_directory)
-        print(os.getcwd())
-        print(os.path.abspath("./calculator"))
+        #print(os.getcwd())
+        #print(os.path.abspath("./calculator"))
 
         target_dir = os.path.normpath(os.path.join(working_absolute, directory))
     
