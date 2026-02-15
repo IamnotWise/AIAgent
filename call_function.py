@@ -29,9 +29,9 @@ def call_function(function_call, verbose=False):
 }
     
     if function_call.name is None:
-        function_name = function_call.name or ""
-    if not function_name:
-        raise Exception("No function name")
+        raise Exception("It aint got no name!")
+    function_name = function_call.name or ""
+    
     if function_name not in function_map:
         return types.Content(
     role="tool",

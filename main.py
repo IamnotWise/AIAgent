@@ -7,9 +7,7 @@ from prompts import system_prompt
 from call_function import available_functions, call_function
 
 def main():
-    #print("Hello from aiagent!")
     
-
     load_dotenv()
     api_key =  os.environ.get('GEMINI_API_KEY')
     
