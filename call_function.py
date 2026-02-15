@@ -28,7 +28,8 @@ def call_function(function_call, verbose=False):
 
 }
     
-    function_name = function_call.name
+    if function_call.name is None:
+        function_name = function_call.name or ""
     if not function_name:
         raise Exception("No function name")
     if function_name not in function_map:
