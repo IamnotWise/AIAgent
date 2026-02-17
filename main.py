@@ -21,10 +21,12 @@ def main():
 
     args = parser.parse_args()
     messages = [types.Content(role="user", parts=[types.Part(text=args.user_prompt)])]
-    #print("SYSTEM:", repr(system_prompt))
-    #print("CONTENTS:", messages)
+    
+    for _ in range(20):
+        gem_response = gen_content(client,messages,args)
 
-    gen_content(client,messages,args)
+
+        
 
 def gen_content(client,messages,args):
     response = client.models.generate_content(
@@ -55,6 +57,6 @@ def gen_content(client,messages,args):
             function_results = [function_call_result.parts[0]]
             if args.verbose:
                 print(f"-> {function_call_result.parts[0].function_response.response}")
-            
+    return response
 if __name__ == "__main__":
     main()
