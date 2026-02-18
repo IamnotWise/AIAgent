@@ -1,4 +1,6 @@
-import os 
+import os
+import sys
+
 from dotenv import load_dotenv
 from google import genai
 import argparse
@@ -23,10 +25,17 @@ def main():
     messages = [types.Content(role="user", parts=[types.Part(text=args.user_prompt)])]
     
     for _ in range(20):
-        gem_response = gen_content(client,messages,args)
-
-
-        
+        gem_response = gen_content(client,messages,args)[0]
+        function_responses = gen_content(client,messages,args)[1]
+        if gem_response.candidates:
+            for candidate in gem_response.candidates:
+                messages.append(candidate)
+                if len(gem_response.function_calls) == 0:
+                    break
+        messages.append(types.Content(role="user", parts=function_responses))
+        if gem_response is None:
+            print("May convert this to a try-except later")
+            sys.exit(1)
 
 def gen_content(client,messages,args):
     response = client.models.generate_content(
@@ -57,6 +66,6 @@ def gen_content(client,messages,args):
             function_results = [function_call_result.parts[0]]
             if args.verbose:
                 print(f"-> {function_call_result.parts[0].function_response.response}")
-    return response
+    return response,function_results
 if __name__ == "__main__":
     main()
