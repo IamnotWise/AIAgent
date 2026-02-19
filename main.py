@@ -4,7 +4,7 @@ import sys
 from dotenv import load_dotenv
 from google import genai
 import argparse
-from google.genai import types
+from google.genai import types,errors
 from prompts import system_prompt
 from call_function import available_functions, call_function
 
@@ -23,19 +23,19 @@ def main():
 
     args = parser.parse_args()
     messages = [types.Content(role="user", parts=[types.Part(text=args.user_prompt)])]
-    
-    for _ in range(20):
-        gem_response = gen_content(client,messages,args)[0]
-        function_responses = gen_content(client,messages,args)[1]
-        if gem_response.candidates:
-            for candidate in gem_response.candidates:
-                messages.append(candidate)
-                if len(gem_response.function_calls) == 0:
-                    break
-        messages.append(types.Content(role="user", parts=function_responses))
-        if gem_response is None:
-            print("May convert this to a try-except later")
-            sys.exit(1)
+
+    try:
+        for _ in range(20):
+            gem_response, function_responses = gen_content(client,messages,args)
+            if gem_response.candidates:
+                for candidate in gem_response.candidates:
+                    messages.append(candidate.content)
+            if not gem_response.function_calls:
+                break
+            messages.append(types.Content(role="user", parts=function_responses))
+    except errors.APIError as e:
+        print(f"APIError: {e}")
+        sys.exit(1)
 
 def gen_content(client,messages,args):
     response = client.models.generate_content(
@@ -45,6 +45,7 @@ def gen_content(client,messages,args):
             tools=[available_functions],
             system_instruction=system_prompt,temperature=0),
             )
+    function_results = []
     usage = response.usage_metadata
     if usage is None:
         raise RuntimeError("I don't know but the tokens are being funny")
@@ -54,7 +55,7 @@ def gen_content(client,messages,args):
         print(f"Response tokens: {usage.candidates_token_count}")
     if response.text:
         print(response.text)
-    if len(response.function_calls) > 0:
+    if response.function_calls:
         for function_call in response.function_calls:
             function_call_result = call_function(function_call,verbose=args.verbose)
             if not function_call_result.parts:
@@ -63,7 +64,7 @@ def gen_content(client,messages,args):
                 raise Exception("Should be a FunctionResponse object")
             if function_call_result.parts[0].function_response.response is None:
                 raise Exception("Should contain a function result but it does not")
-            function_results = [function_call_result.parts[0]]
+            function_results.append(function_call_result.parts[0])
             if args.verbose:
                 print(f"-> {function_call_result.parts[0].function_response.response}")
     return response,function_results
